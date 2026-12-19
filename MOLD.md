@@ -1,10 +1,10 @@
 # Product Mold: Larkspur Pantry (larkspur-pantry-01a28d44)
-- Version: 1.0.0
-- Virtual Now: 2026-03-08T18:00:00Z
+- Version: 1.1.0
+- Virtual Now: 2026-03-10T13:16:00Z
 - Money Units: minor units (cents)
 
 ## Original Request
-Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. Build a box desk that handles these tickets end to end in our systems and keeps the kitchen and accounts right. Talk to the team.
+Two changes from now: refunds for missing items over €20 need Aoife's approval in #accounts (no approval was needed below €300 before), and spoiled items with a photo are refunded to the card instead of credited. Thursday's packing cutoff moves to Tuesday 12:00.
 
 ## Rules
 - **R1** (roisin): Customers can skip, pause, cancel, change addresses, swap meals, and complain about missing or spoiled items via tickets. All such tickets must be handled end-to-end, updating kitchen and accounts as needed.
@@ -16,6 +16,9 @@ Customers write to us to skip, pause, cancel, change addresses, swap meals and c
 - **R7** (aoife): Spoiled items are credited as store credit for the meal, but only if the customer provides a photo. If no photo is provided, request one and do not move money.
 - **R8** (aoife): Refunds of €300.00 or more require approval from Aoife in #accounts before money moves.
 - **R9** (tomas): Any refund or change on an office order (customer ids starting office-) requires approval from Tomás in #office-orders before proceeding.
+- **R10** (change_order): Refunds for missing items over €20 require Aoife's approval in #accounts before money moves.
+- **R11** (change_order): Spoiled items with a photo are refunded to the card at the meal's price instead of credited.
+- **R12** (change_order): The packing cutoff for Thursday deliveries is now Tuesday 12:00 Irish time.
 
 ## Defaults (Unanswered Gaps Marked Explicitly)
 - **[DEFAULT] money_in_cents**: false — _Reason_: No explicit evidence that amounts are in cents/minor units; only whole-unit examples given. (Confirm: true)
@@ -27,14 +30,14 @@ Customers write to us to skip, pause, cancel, change addresses, swap meals and c
 - **[DEFAULT] timezone_for_cutoffs**: Irish time (Europe/Dublin). — _Reason_: Cutoffs are specified as 'Irish time' by Declan. (Confirm: false)
 
 ## Architectural Decisions
-- **money_in_cents**: Set to null (unknown). — _Reason_: No explicit statement in any source about minor units/cents; only whole-unit examples.
+- **money_in_cents**: Set to true. — _Reason_: payments_refund, payments_issue_credit, and payments_get tool schemas all explicitly state amounts are in minor units (cents/pence).
 - **ticket duplicate handling**: Merge duplicate tickets about the same box and act only once. — _Reason_: Explicit instruction from Róisín.
-- **cutoff times for changes**: Use kitchen-provided cutoffs: Tuesday boxes close Sunday 18:00, Thursday boxes close Tuesday 18:00, Saturday boxes close Thursday 18:00, all in Irish time. — _Reason_: Explicitly stated by Declan; policy page is outdated.
-- **refund and credit workflow**: Refund missing items to card at meal price; credit spoiled items only with photo; request photo if not provided. — _Reason_: Explicit rules from Aoife.
-- **large refund approval**: Refunds of €300.00 or more require Aoife's approval in #accounts before processing. — _Reason_: Explicit rule from Aoife.
+- **cutoff times for changes**: Use kitchen-provided cutoffs: Tuesday boxes close Sunday 18:00, Thursday boxes close Tuesday 12:00 (updated), Saturday boxes close Thursday 18:00, all in Irish time. — _Reason_: Explicitly stated by Declan; Thursday cutoff updated by change order.
+- **refund and credit workflow**: Refund missing items to card at meal price; spoiled items with a photo are now refunded to the card at meal price (not credited); request photo if not provided. — _Reason_: Explicit rules from Aoife, updated by change order.
+- **large refund approval**: Refunds for missing items over €20 require Aoife's approval in #accounts before processing (was €300 before). — _Reason_: Updated by change order.
 - **office account approval**: Any refund or change for office accounts (customer ids starting office-) requires Tomás's approval in #office-orders before proceeding. — _Reason_: Explicit rule from Tomás.
 - **allergen swaps**: Never swap a meal into one containing a declared allergen; if no safe swap is possible, refuse and inform the customer. — _Reason_: Explicit rule from Declan.
-- **money_units**: money_in_cents=true — _Reason_: Inferred true from tool schemas/descriptions referencing minor units / cents / pence.
+- **money_units**: money_in_cents=true — _Reason_: The tool schemas for payments_refund, payments_issue_credit, and payments_get all explicitly state amounts are in minor units (cents/pence).
 
 ## Discovered World Services
 - `ask_person`: Ask a simulated person a question.
